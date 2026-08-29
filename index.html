@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Progress Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#eef0e7;
+  --paper-raised:#ffffff;
+  --grid-line: 199,205,187;
+  --ink:#16253a;
+  --ink-dim:#51617a;
+  --ink-faint:#8792a3;
+  --line:#c7cdbb;
+  --line-strong:#a9b19a;
+  --accent:#2d5f8a;
+  --accent-ink:#1c3f5c;
+  --accent-soft:#dbe6ee;
+  --critical:#a92e26;
+  --critical-soft:#f3dcd8;
+  --done:#3f7a5c;
+  --done-soft:#dcece2;
+  --progress:#a5721f;
+  --progress-soft:#f1e4c9;
+  --pending:#7c8698;
+  --pending-soft:#e4e6e2;
+  --input-fill:#fdf3d9;
+  --input-fill-dark:#4a3f22;
+  --today-line:#c0392b;
+  --shadow: 0 1px 2px rgba(22,37,58,.07), 0 6px 16px rgba(22,37,58,.07);
+  --radius: 3px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f2a47;
+    --paper-raised:#173a5e;
+    --grid-line: 60,95,135;
+    --ink:#e7eff8;
+    --ink-dim:#a9c1d9;
+    --ink-faint:#7d99b6;
+    --line:#2c5680;
+    --line-strong:#3d6d9c;
+    --accent:#8fc6ee;
+    --accent-ink:#cfe6f8;
+    --accent-soft:#1f4a72;
+    --critical:#ff8f7f;
+    --critical-soft:#5a2a22;
+    --done:#82d9ac;
+    --done-soft:#1c4634;
+    --progress:#f0c46e;
+    --progress-soft:#4a3a18;
+    --pending:#9db0c6;
+    --pending-soft:#1d3c5c;
+    --input-fill:#4a3f22;
+    --today-line:#ff8f7f;
+    --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 20px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f2a47;
+  --paper-raised:#173a5e;
+  --grid-line: 60,95,135;
+  --ink:#e7eff8;
+  --ink-dim:#a9c1d9;
+  --ink-faint:#7d99b6;
+  --line:#2c5680;
+  --line-strong:#3d6d9c;
+  --accent:#8fc6ee;
+  --accent-ink:#cfe6f8;
+  --accent-soft:#1f4a72;
+  --critical:#ff8f7f;
+  --critical-soft:#5a2a22;
+  --done:#82d9ac;
+  --done-soft:#1c4634;
+  --progress:#f0c46e;
+  --progress-soft:#4a3a18;
+  --pending:#9db0c6;
+  --pending-soft:#1d3c5c;
+  --input-fill:#4a3f22;
+  --today-line:#ff8f7f;
+  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 20px rgba(0,0,0,.3);
+  color-scheme: dark;
+}
+
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  background:
+    linear-gradient(rgba(var(--grid-line),.5) 1px, transparent 1px) 0 0/28px 28px,
+    linear-gradient(90deg, rgba(var(--grid-line),.5) 1px, transparent 1px) 0 0/28px 28px,
+    var(--paper);
+  color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,sans-serif;
+  font-size:13.5px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+.mono{ font-family:"IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums; }
+.wrap{ max-width:1320px; margin:0 auto; padding:36px 28px 80px; }
+
+header{ margin-bottom:22px; }
+.eyebrow{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--accent); font-weight:500; margin:0 0 6px;
+}
+h1{
+  font-family:"IBM Plex Sans Condensed",sans-serif;
+  font-weight:700; font-size:25px; letter-spacing:.01em;
+  margin:0 0 4px; color:var(--ink); text-wrap:balance;
+}
+.sub{ color:var(--ink-dim); font-size:13px; margin:0 0 18px; max-width:68ch; }
+
+.toolbar{
+  display:flex; flex-wrap:wrap; gap:18px; align-items:flex-end;
+  padding:16px 18px; background:var(--paper-raised); border:1px solid var(--line);
+  border-radius:var(--radius); box-shadow:var(--shadow); margin-bottom:20px;
+}
+.field{ display:flex; flex-direction:column; gap:4px; }
+.field label{
+  font-size:10.5px; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--ink-faint); font-weight:600;
+}
+.field input[type=date]{
+  font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--ink);
+  background:var(--paper); border:1px solid var(--line-strong); border-radius:var(--radius);
+  padding:7px 9px;
+}
+.spacer{ flex:1 1 auto; }
+button{
+  font-family:"IBM Plex Sans",sans-serif; font-size:12.5px; font-weight:600;
+  cursor:pointer; border-radius:var(--radius); padding:8px 14px;
+  border:1px solid var(--line-strong); background:var(--paper); color:var(--ink);
+}
+button:hover{ border-color:var(--accent); color:var(--accent-ink); }
+button:focus-visible, input:focus-visible, select:focus-visible{
+  outline:2px solid var(--accent); outline-offset:1px;
+}
+.btn-primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.btn-primary:hover{ filter:brightness(1.08); color:#fff; }
+.hint{ font-size:11.5px; color:var(--ink-faint); margin:6px 2px 18px; }
+.hint kbd{
+  font-family:"IBM Plex Mono",monospace; font-size:10.5px; background:var(--paper-raised);
+  border:1px solid var(--line-strong); border-radius:2px; padding:1px 5px;
+}
+
+.board-outer{ overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius);
+  background:var(--paper-raised); box-shadow:var(--shadow); }
+.board{
+  display:grid;
+  grid-template-columns:
+    [no] 34px [name] 250px [start] 140px [days] 50px [end] 92px
+    [pct] 110px [done] 64px [status] 108px [gantt] minmax(420px,1fr);
+  min-width:1300px;
+}
+.cell{ padding:8px 10px; border-bottom:1px solid var(--line); display:flex; align-items:center; min-height:36px; }
+.head-row .cell{
+  font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint);
+  font-weight:600; background:var(--paper); position:sticky; top:0; z-index:3;
+  border-bottom:1px solid var(--line-strong);
+}
+.head-row .cell.num{ justify-content:flex-end; }
+.cell.num{ justify-content:flex-end; }
+.row.highlight-today .cell:not(.gantt-cell){ background:var(--progress-soft); }
+.row:hover .cell:not(.gantt-cell){ filter:brightness(0.98); }
+
+.name-cell{ gap:6px; }
+.name-cell.child{ padding-left:22px; }
+.name-cell input[type=text]{
+  flex:1 1 0; min-width:0; border:none; background:transparent; font:inherit; color:var(--ink);
+  font-weight:inherit; padding:2px 0; overflow:hidden; text-overflow:ellipsis;
+}
+.name-cell.parent input[type=text]{ font-weight:700; }
+.indent-btn{
+  flex:none; width:18px; height:18px; border-radius:3px; border:1px solid var(--line-strong);
+  background:var(--paper); color:var(--ink-faint);
+  display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer;
+}
+.indent-btn svg{ width:9px; height:9px; }
+.indent-btn:hover{ color:var(--accent); border-color:var(--accent); }
+
+input.editable{
+  background:var(--input-fill); border:1px solid transparent; border-radius:2px;
+  padding:4px 6px; width:100%; min-width:0; font:inherit; color:var(--ink);
+}
+input.editable:focus{ border-color:var(--accent); }
+input.editable[type=number]{ -moz-appearance:textfield; appearance:textfield; text-align:right; }
+input.editable[type=number]::-webkit-inner-spin-button,
+input.editable[type=number]::-webkit-outer-spin-button{ -webkit-appearance:none; margin:0; }
+.computed-val{ color:var(--ink-dim); }
+
+.databar-track{ position:relative; width:100%; height:8px; background:var(--paper);
+  border:1px solid var(--line); border-radius:2px; overflow:hidden; }
+.databar-fill{ position:absolute; inset:0 auto 0 0; background:var(--accent-soft);
+  border-right:2px solid var(--accent); }
+.pct-label{ font-size:10.5px; color:var(--ink-faint); margin-left:6px; }
+
+.status-pill{
+  font-size:11px; font-weight:600; padding:3px 9px; border-radius:99px; white-space:nowrap;
+}
+.status-pending{ background:var(--pending-soft); color:var(--pending); }
+.status-progress{ background:var(--accent-soft); color:var(--accent-ink); }
+.status-done{ background:var(--done-soft); color:var(--done); }
+
+.del-btn{
+  flex:none; width:18px; height:18px; border:none; background:none; color:var(--ink-faint);
+  cursor:pointer; font-size:13px; line-height:1; padding:0; opacity:0; transition:opacity .1s;
+}
+.row:hover .del-btn{ opacity:1; }
+.del-btn:hover{ color:var(--critical); }
+
+.gantt-overlay{
+  grid-column:gantt; position:relative; pointer-events:none;
+}
+.gantt-grid{ position:absolute; inset:0; }
+.today-line{ position:absolute; top:0; bottom:0; width:2px; background:var(--today-line); }
+.today-flag{
+  position:absolute; top:-1px; transform:translateX(-50%);
+  font-family:"IBM Plex Mono",monospace; font-size:9.5px; font-weight:600; color:#fff;
+  background:var(--today-line); padding:1px 5px; border-radius:2px; white-space:nowrap;
+}
+
+.gantt-cell{ position:relative; padding:0; }
+.gantt-axis{ position:relative; height:100%; width:100%; }
+.axis-tick{ position:absolute; top:0; bottom:0; display:flex; align-items:center; white-space:nowrap;
+  font-size:10px; color:var(--ink-faint); padding-left:4px; border-left:1px solid rgba(var(--grid-line),.7); }
+
+.bar{ position:absolute; top:50%; transform:translateY(-50%); height:16px; border-radius:2px;
+  overflow:hidden; display:flex; box-shadow:0 0 0 1px var(--line) inset; }
+.bar-done{ background:var(--accent-ink); }
+.bar-left{ background:var(--accent-soft); }
+.bar.parent-bar{ height:11px; box-shadow:0 0 0 1px var(--line-strong) inset; }
+.bar.parent-bar .bar-done{ background:var(--ink-dim); }
+.bar.parent-bar .bar-left{ background:var(--line); }
+
+footer{ margin-top:22px; font-size:11.5px; color:var(--ink-faint); line-height:1.8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Self-repairing Gantt · Task Tracker</p>
+    <h1>Project Progress Tracker</h1>
+    <p class="sub">Type a task name (or pick one from the list), a start date, and a duration — everything else (end date, % scheduled, days elapsed, status) is calculated automatically and mirrored onto the Gantt chart on the right.</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="field">
+      <label for="todayInput">Today</label>
+      <input type="date" id="todayInput">
+    </div>
+    <button id="resetTodayBtn" title="Set Today back to the real current date">Reset to Today</button>
+    <div class="spacer"></div>
+    <button class="btn-primary" id="addTaskBtn">+ Add Task</button>
+  </div>
+  <p class="hint">In the <b>Task Name</b> field: press <kbd>Tab</kbd> to turn a row into a sub-task of the task above it (its dates roll up into the parent automatically); press <kbd>Shift</kbd>+<kbd>Tab</kbd> to promote it back. Typing a leading space does the same thing.</p>
+
+  <div class="board-outer">
+    <div class="board" id="board"></div>
+  </div>
+
+  <footer>
+    · Not Started = today is before the start date · In Progress = today falls inside the task's span · Completed = today is after the end date.<br>
+    · The row lights up when today falls inside that task's date range. Each bar splits into an elapsed segment (dark) and a remaining segment (light) at today's position.<br>
+    · The timeline always spans from the earliest date in view to the latest, padded 3 days on each side — change any date and it rescales itself.
+  </footer>
+</div>
+
+<script>
+'use strict';
+
+const TASK_OPTIONS = [
+  'Project Documentation & Approval','Materials & Equipment Procurement','Equipment Fabrication',
+  'Stainless Steel Tank Fabrication','Base Frame & Pipe Rack Fabrication','Tank Installation',
+  'Pump Installation','Instrumentation Installation','Piping Work','Control Panel & Electrical Wiring',
+  'Basic Function Testing','Equipment Lifting & Installation','On-site Piping & Wiring Connection',
+  'System Commissioning','As-Built Documentation','Training','Equipment Handover (Acceptance)',
+];
+
+// All date math is anchored to UTC explicitly, so the tool behaves the same
+// regardless of the viewer's local timezone (local-midnight parsing would
+// silently shift dates by a day for anyone not at UTC).
+function d(s){ const [y,m,day] = s.split('-').map(Number); return new Date(Date.UTC(y, m-1, day)); }
+function toISO(dt){ return dt.toISOString().slice(0,10); }
+function addDays(s, n){ const dt = d(s); dt.setUTCDate(dt.getUTCDate()+n); return toISO(dt); }
+function dayIndex(s){ return Math.round(d(s).getTime()/86400000); }
+function fromDayIndex(idx){ return toISO(new Date(idx*86400000)); }
+function fmtShort(s){ const dt = d(s); return dt.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}); }
+
+let uidSeq = 1;
+function uid(){ return uidSeq++; }
+
+let STATE = {
+  today: toISO(new Date()),
+  tasks: [
+    { id: uid(), indent:0, name:'Project Documentation & Approval', start:'2026-08-01', days:8 },
+    { id: uid(), indent:0, name:'Equipment Fabrication', start:null, days:null },
+    { id: uid(), indent:1, name:'Stainless Steel Tank Fabrication', start:'2026-08-09', days:12 },
+    { id: uid(), indent:1, name:'Base Frame & Pipe Rack Fabrication', start:'2026-08-12', days:10 },
+    { id: uid(), indent:0, name:'Piping Work', start:'2026-08-22', days:14 },
+    { id: uid(), indent:0, name:'Instrumentation Installation', start:'2026-08-25', days:10 },
+    { id: uid(), indent:0, name:'Control Panel & Electrical Wiring', start:'2026-09-05', days:8 },
+    { id: uid(), indent:0, name:'System Commissioning', start:'2026-09-13', days:5 },
+    { id: uid(), indent:0, name:'Training', start:'2026-09-18', days:3 },
+    { id: uid(), indent:0, name:'Equipment Handover (Acceptance)', start:'2026-09-21', days:2 },
+  ],
+  focusRowId: null,
+};
+
+function computeRows(){
+  const rows = STATE.tasks.map(t => Object.assign({}, t, { isParent:false, hasError:false }));
+  for (let i=0;i<rows.length;i++){
+    if (rows[i].indent !== 0) continue;
+    const children = [];
+    let j = i+1;
+    while (j<rows.length && rows[j].indent===1 && rows[j].name){ children.push(rows[j]); j++; }
+    if (children.length){
+      const starts = children.filter(c=>c.start).map(c=>dayIndex(c.start));
+      const ends = children.filter(c=>c.start && c.days>0).map(c=>dayIndex(c.start)+c.days-1);
+      if (starts.length && ends.length){
+        const s = Math.min(...starts), e = Math.max(...ends);
+        rows[i].isParent = true;
+        rows[i].start = fromDayIndex(s);
+        rows[i].days = e - s + 1;
+      }
+    }
+  }
+  const todayIdx = dayIndex(STATE.today);
+  rows.forEach(r=>{
+    if (r.start && r.days>0){
+      const s = dayIndex(r.start);
+      r.end = fromDayIndex(s + r.days - 1);
+      const raw = todayIdx - s + 1;
+      r.doneDays = Math.max(0, Math.min(r.days, raw));
+      r.pct = r.doneDays / r.days;
+      r.status = todayIdx < s ? 'not-started' : (todayIdx > s + r.days - 1 ? 'done' : 'progress');
+      r.inRange = todayIdx >= s && todayIdx <= s + r.days - 1;
+    } else {
+      r.end = null; r.doneDays = null; r.pct = null; r.status = null; r.inRange = false;
+    }
+  });
+  return rows;
+}
+
+function axisRange(rows){
+  const todayIdx = dayIndex(STATE.today);
+  let lo = todayIdx, hi = todayIdx;
+  rows.forEach(r=>{
+    if (r.start && r.days>0){
+      const s = dayIndex(r.start), e = s + r.days - 1;
+      if (s<lo) lo = s;
+      if (e>hi) hi = e;
+    }
+  });
+  lo -= 3; hi += 3;
+  return { lo, hi };
+}
+
+const STATUS_LABEL = { 'not-started':'Not Started', 'progress':'In Progress', 'done':'Completed' };
+const STATUS_CLASS = { 'not-started':'status-pending', 'progress':'status-progress', 'done':'status-done' };
+
+function optionsHtml(){
+  return TASK_OPTIONS.map(o=>`<option value="${o.replace(/"/g,'&quot;')}"></option>`).join('');
+}
+
+function render(){
+  const rows = computeRows();
+  const { lo, hi } = axisRange(rows);
+  const span = hi - lo;
+  const pct = idx => ((idx-lo)/span*100).toFixed(3);
+
+  const board = document.getElementById('board');
+  const html = [];
+  const COLS = ['no','name','start','days','end','pct','done','status','gantt'];
+  const gc = name => `grid-column:${name};`;
+
+  // header row (grid row 1)
+  html.push(`<div class="row head-row" style="display:contents">
+    <div class="cell" style="${gc('no')}grid-row:1">#</div>
+    <div class="cell" style="${gc('name')}grid-row:1">Task Name</div>
+    <div class="cell num" style="${gc('start')}grid-row:1">Start</div>
+    <div class="cell num" style="${gc('days')}grid-row:1">Days</div>
+    <div class="cell num" style="${gc('end')}grid-row:1">End</div>
+    <div class="cell num" style="${gc('pct')}grid-row:1">Scheduled</div>
+    <div class="cell num" style="${gc('done')}grid-row:1">Elapsed</div>
+    <div class="cell" style="${gc('status')}grid-row:1">Status</div>
+    <div class="cell gantt-cell" style="${gc('gantt')}grid-row:1"><div class="gantt-axis">${axisTicksHtml(lo,hi,pct)}</div></div>
+  </div>`);
+
+  rows.forEach((r,i)=>{
+    const gridRow = i+2; // row 1 is the header
+    const no = r.name ? (rows.slice(0,i+1).filter(x=>x.name).length) : '';
+    const nameClass = 'name-cell' + (r.indent>=1 ? ' child' : '') + (r.isParent ? ' parent' : '');
+    const startVal = r.start || '';
+    const daysVal = (r.days!=null) ? r.days : '';
+    const endVal = r.end ? fmtShort(r.end) : '—';
+    const editable = !r.isParent;
+    const rs = `grid-row:${gridRow};`;
+
+    html.push(`<div class="row${r.inRange?' highlight-today':''}" style="display:contents" data-id="${r.id}">
+      <div class="cell num mono" style="${gc('no')}${rs}">${no}</div>
+      <div class="cell ${nameClass}" style="${gc('name')}${rs}">
+        ${r.indent>=1 ? `<button class="indent-btn" data-act="outdent" title="Promote to main task (Shift+Tab)"><svg viewBox="0 0 24 24" fill="none"><path d="M19 12H5M5 12l6-6M5 12l6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ''}
+        <input type="text" list="taskOptions" value="${(r.name||'').replace(/"/g,'&quot;')}" placeholder="Task name" data-field="name">
+        <button class="del-btn" data-act="delete" title="Delete this row">&times;</button>
+      </div>
+      <div class="cell num mono" style="${gc('start')}${rs}">${editable
+        ? `<input class="editable mono" type="date" value="${startVal}" data-field="start">`
+        : `<span class="computed-val">${r.start?fmtShort(r.start):'—'}</span>`}</div>
+      <div class="cell num mono" style="${gc('days')}${rs}">${editable
+        ? `<input class="editable mono" type="number" min="1" style="text-align:right" value="${daysVal}" data-field="days">`
+        : `<span class="computed-val">${daysVal||'—'}</span>`}</div>
+      <div class="cell num mono computed-val" style="${gc('end')}${rs}">${endVal}</div>
+      <div class="cell num" style="${gc('pct')}${rs}">${r.pct!=null ? `<div class="databar-track"><div class="databar-fill" style="width:${(r.pct*100).toFixed(0)}%"></div></div><span class="pct-label mono">${(r.pct*100).toFixed(0)}%</span>` : '—'}</div>
+      <div class="cell num mono" style="${gc('done')}${rs}">${r.doneDays!=null ? r.doneDays : '—'}</div>
+      <div class="cell" style="${gc('status')}${rs}">${r.status ? `<span class="status-pill ${STATUS_CLASS[r.status]}">${STATUS_LABEL[r.status]}</span>` : ''}</div>
+      <div class="cell gantt-cell" style="${gc('gantt')}${rs}">${barHtml(r,pct)}</div>
+    </div>`);
+  });
+
+  const overlay = `<div class="gantt-overlay" style="grid-row:2 / span ${rows.length}">
+       <div class="gantt-grid" style="background-image:repeating-linear-gradient(90deg, rgba(var(--grid-line),.6) 0 1px, transparent 1px calc(${(7/span*100).toFixed(4)}%))"></div>
+       <div class="today-line" style="left:${pct(dayIndex(STATE.today))}%"></div>
+       <div class="today-flag" style="left:${pct(dayIndex(STATE.today))}%">TODAY</div>
+     </div>`;
+  board.innerHTML = `<datalist id="taskOptions">${optionsHtml()}</datalist>` + html.join('') + overlay;
+
+  attachHandlers();
+  if (STATE.focusRowId!=null){
+    const el = board.querySelector(`.row[data-id="${STATE.focusRowId}"] [data-field="name"]`);
+    if (el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  }
+}
+
+function axisTicksHtml(lo, hi, pct){
+  const ticks = [];
+  let idx = lo - (lo % 7);
+  for (; idx<=hi; idx+=7){
+    if (idx<lo) continue;
+    ticks.push(`<div class="axis-tick" style="left:${pct(idx)}%">${fmtShort(fromDayIndex(idx))}</div>`);
+  }
+  return ticks.join('');
+}
+
+function barHtml(r, pct){
+  if (!r.start || !r.days) return '';
+  const s = dayIndex(r.start), e = s + r.days;
+  const doneEnd = s + r.doneDays;
+  const left = pct(s), doneW = (pct(doneEnd)-pct(s)).toFixed(3), leftW = (pct(e)-pct(doneEnd)).toFixed(3);
+  return `<div class="bar${r.isParent?' parent-bar':''}" style="left:${left}%;width:${(pct(e)-pct(s)).toFixed(3)}%">
+    <div class="bar-done" style="width:${doneW}%"></div>
+    <div class="bar-left" style="width:${leftW}%"></div>
+  </div>`;
+}
+
+function attachHandlers(){
+  const board = document.getElementById('board');
+  board.querySelectorAll('input[data-field]').forEach(inp=>{
+    inp.addEventListener('input', onFieldInput);
+    inp.addEventListener('keydown', onNameKeydown);
+    inp.addEventListener('focus', e=>{ STATE.focusRowId = Number(e.target.closest('.row').dataset.id); });
+  });
+  board.querySelectorAll('[data-act="delete"]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      const id = Number(e.target.closest('.row').dataset.id);
+      STATE.tasks = STATE.tasks.filter(t=>t.id!==id);
+      STATE.focusRowId = null;
+      render();
+    });
+  });
+  board.querySelectorAll('[data-act="outdent"]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      const id = Number(e.target.closest('.row').dataset.id);
+      setIndent(id, 0);
+    });
+  });
+}
+
+function findTask(id){ return STATE.tasks.find(t=>t.id===id); }
+
+function onFieldInput(e){
+  const row = e.target.closest('.row');
+  const id = Number(row.dataset.id);
+  const field = e.target.dataset.field;
+  const t = findTask(id);
+  if (!t) return;
+  if (field==='name'){
+    let v = e.target.value;
+    if (t.indent===0 && (v.startsWith(' ') || v.startsWith('　'))){
+      v = v.replace(/^[\s　]+/, '');
+      t.indent = 1;
+    }
+    t.name = v;
+  } else if (field==='start'){
+    t.start = e.target.value || null;
+  } else if (field==='days'){
+    t.days = e.target.value ? parseInt(e.target.value,10) : null;
+  }
+  render();
+}
+
+function onNameKeydown(e){
+  if (e.key !== 'Tab') return;
+  e.preventDefault();
+  const row = e.target.closest('.row');
+  const id = Number(row.dataset.id);
+  setIndent(id, e.shiftKey ? 0 : 1);
+}
+
+function setIndent(id, level){
+  const t = findTask(id);
+  if (!t) return;
+  t.indent = level;
+  STATE.focusRowId = id;
+  render();
+}
+
+document.getElementById('addTaskBtn').addEventListener('click', ()=>{
+  const id = uid();
+  STATE.tasks.push({ id, indent:0, name:'', start: STATE.today, days:5 });
+  STATE.focusRowId = id;
+  render();
+});
+
+document.getElementById('todayInput').addEventListener('change', e=>{
+  STATE.today = e.target.value || toISO(new Date());
+  render();
+});
+
+document.getElementById('resetTodayBtn').addEventListener('click', ()=>{
+  STATE.today = toISO(new Date());
+  document.getElementById('todayInput').value = STATE.today;
+  render();
+});
+
+document.getElementById('todayInput').value = STATE.today;
+render();
+</script>
+</body>
+</html>
